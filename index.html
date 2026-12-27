@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Check tac toe</title>
+<meta name="claude:search" content="A tic tac toe game on a board that starts at 20 by 20 and keeps growing. Three in a row puts the other player in check, and they must make their own three on the next move or lose. Play the computer, a friend on the same device, or a friend on another phone with an invite code. Bold cobalt start screen, hand-drawn blue X and red O marks on graph paper. Also: infinite tic tac toe, noughts and crosses, endless grid strategy game.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1c20);--ink:light-dark(#16181f,#f3f3f0);--soft:light-dark(#555b6b,#b4b7c0);--grid:light-dark(#c9dbf2,#363a45);--edge:light-dark(#7d9fd0,#6b7387);--x:light-dark(#1f45d1,#86a6ff);--o:light-dark(#dc3518,#ff846a);--sun:#ffd23f;--field:light-dark(#1f45d1,#1c3190);--panel:light-dark(#eef3fb,#282a31)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.45 Fredoka,"Trebuchet MS",sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}button,select,input{font:500 17px Fredoka,"Trebuchet MS",sans-serif;color:inherit;border:0;border-radius:14px;min-height:48px;padding:8px 16px;background:var(--panel)}
+button{cursor:pointer;touch-action:manipulation}button:active{transform:translateY(2px)}button:disabled{opacity:.45}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#menu{min-height:100%;background:var(--field);color:#fff;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;justify-items:center;gap:18px;padding:24px 16px 32px}
+#menu>*{width:100%;max-width:430px}#menu h1{font-size:clamp(40px,12vw,52px);font-weight:600;line-height:1;text-align:center}#menu>p{text-align:center;font-size:18px}
+#menu svg{display:block;max-width:270px;justify-self:center}
+.list{display:grid;gap:12px}.list button,.big{min-height:62px;font-size:20px;background:#fff;color:#16181f;width:100%}.list .go,.big{background:var(--sun)}
+.lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.lv button{min-height:52px;font-size:17px}
+.sub{background:#ffffff1f;border-radius:18px;padding:16px;display:grid;gap:12px}.sub h2{font-size:20px;font-weight:600}
+.sub input{width:100%;min-height:62px;font-size:28px;font-weight:600;text-align:center;letter-spacing:.2em;text-transform:uppercase;background:#fff;color:#16181f}.sub input::placeholder{color:#767b88;letter-spacing:.1em}
+#code{font-size:56px;font-weight:600;letter-spacing:.12em;text-align:center;line-height:1.1;margin-right:-.12em;user-select:all;-webkit-user-select:all}
+.ghost{background:#ffffff24!important;color:#fff!important}.msg{min-height:1.4em;text-align:center}
+#menu details{background:#ffffff1f;border-radius:18px;padding:4px 16px}#menu summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:500}#menu details p{padding-bottom:12px}
+#menu select{width:100%;background:#fff;color:#16181f;margin:4px 0 14px}
+</style>
+<div id="menu">
+<svg viewBox="0 0 280 210" role="img" aria-label="Three hand-drawn X marks in a diagonal row, with two O marks"><path d="M0 70H280M0 140H280M70 0V210M140 0V210M210 0V210" stroke="#fff" stroke-opacity=".3" stroke-width="3"/><path d="M35 175L175 35" stroke="#ffd23f" stroke-width="22" stroke-linecap="round"/><g fill="none" stroke-width="11" stroke-linecap="round"><g stroke="#fff"><path d="M15 157Q37 177 54 195M55 156Q33 177 16 194"/><path d="M85 87Q103 103 124 125M125 86Q107 103 86 124"/><path d="M155 17Q178 38 194 55M195 16Q172 38 156 54"/></g><g stroke="#ff9a83"><path d="M179 84C157 81 151 101 155 114C163 131 189 129 196 110C200 92 187 81 171 85"/><path d="M249 154C227 151 221 171 225 184C233 201 259 199 266 180C270 162 257 151 241 155"/></g></g></svg>
+<h1>Check tac toe</h1><p>Make three in a row. Make them answer.</p>
+<div id="home" class="list">
+<button id="cont" class="go" hidden>Continue my game</button>
+<div class="sub"><h2>Play the computer</h2><div class="lv"><button data-lv="1">Easy</button><button data-lv="2">Medium</button><button data-lv="3">Hard</button></div></div>
+<button id="same">2 players, one device</button>
+<button id="onl">Play on two phones</button>
+<p id="nonet" class="msg" hidden>Playing between phones works in the web version of this game. Here you can play the computer or share one device.</p>
+<details><summary>How to play</summary><p>Tap a square to place your mark. Three in a row puts the other player in check.</p><p>In check, you must make your own three on your very next move. If you do, the check is over and play goes on. If you don’t, you lose.</p><p>If you have no way to make three, it’s checkmate.</p><p>Marks can be shared by lines in different directions. The board grows as you near its edge.</p></details>
+<details><summary>Settings</summary><label for="strict">Long lines</label><select id="strict"><option value="0">Score for every 3 new marks</option><option value="1">Score only once</option></select></details>
+</div>
+<div id="online" class="list" hidden>
+<div class="sub"><h2>Start a game</h2><p>You get a code to send to your friend.</p><button id="host" class="go">Get a code</button></div>
+<div class="sub"><h2>Join a game</h2><label for="jc">Type your friend’s code</label><input id="jc" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-describedby="jm"><button id="join">Join</button><p id="jm" class="msg" aria-live="polite"></p></div>
+<button class="ghost" id="b1">Back</button></div>
+<div id="lobby" class="list" hidden>
+<div class="sub"><h2 style="text-align:center">Your game code</h2><div id="code"></div><button id="share" class="go">Send invite</button><button id="copy">Copy link</button><p class="msg" id="lm" aria-live="polite"></p></div>
+<p class="msg" style="font-size:16px">Keep this page open while you wait.</p>
+<button class="ghost" id="b2">Cancel</button></div>
+</div>
+<style>
+#game{height:100dvh;display:flex;flex-direction:column}
+#top{background:var(--field);color:#fff;display:flex;align-items:center;gap:10px;padding:8px 12px}#top button{background:#ffffff24;min-height:44px}#sc{flex:1;text-align:center;font-weight:500}
+#st{padding:12px 16px;min-height:62px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:18px;font-weight:500;line-height:1.3;background:var(--panel)}#st.warn{background:var(--sun);color:#16181f}#st.win{background:var(--ink);color:var(--bg)}
+#cv{flex:1;width:100%;min-height:0;display:block;touch-action:none;cursor:pointer}
+#bar{display:flex;gap:8px;padding:10px 12px;justify-content:center;border-top:2px solid var(--grid)}#bar button{flex:1;max-width:150px;padding:8px 6px}#bar .sq{flex:0 0 48px;font-size:24px}#again{background:var(--sun);color:#16181f}
+</style>
+<div id="game" hidden><div id="top"><button id="mn">Menu</button><div id="sc"></div><button id="nw">New</button></div>
+<div id="st" aria-live="polite" aria-atomic="true"></div>
+<canvas id="cv" tabindex="0" role="img" aria-label="Game board. Arrow keys move, Enter places a mark."></canvas>
+<div id="bar"><button class="sq" id="zo" aria-label="Zoom out">−</button><button class="sq" id="zi" aria-label="Zoom in">+</button><button id="fit">Fit</button><button id="un">Undo</button><button id="hi">Hint</button><button id="again" hidden>Play again</button></div></div>
+<script>
+/* ---- rules and computer player ---- */
+const Rules=(()=>{
+const K=(x,y)=>x+','+y,D=[[1,0],[0,1],[1,1],[1,-1]];
+const fresh=strict=>({m:new Map(),lines:[],used:new Set(),turn:1,check:false,win:0,why:'',n:0,strict:!!strict});
+const run=(s,x,y,p,i,ok)=>{const[dx,dy]=D[i],r=[K(x,y)];for(const g of[1,-1])for(let j=g;;j+=g){const k=K(x+dx*j,y+dy*j);if(s.m.get(k)!==p||ok&&!ok(k))break;if(g>0)r.push(k);else r.unshift(k)}return r};
+/* threes that a mark at x,y would make: at most one in each direction, built from marks that direction has not used */
+function made(s,x,y,p){const out=[];for(let i=0;i<4;i++){if(s.strict&&run(s,x,y,p,i).some(k=>s.used.has(k+'|'+i)))continue;const r=run(s,x,y,p,i,k=>!s.used.has(k+'|'+i));if(r.length>2){const a=Math.max(0,Math.min(r.length-3,r.indexOf(K(x,y))-2));out.push({c:r.slice(a,a+3),i})}}return out}
+/* after a mark that made no three: how many more new marks would its longest line need? 0 if no long line */
+function spent(s,x,y,p){let b=0;for(let i=0;i<4;i++)if(run(s,x,y,p,i).length>2){const n=3-run(s,x,y,p,i,k=>!s.used.has(k+'|'+i)).length;if(!b||n<b)b=n}return b}
+function near(s,r){const o=new Map();for(const k of s.m.keys()){const[x,y]=k.split(',').map(Number);for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){const q=K(x+i,y+j);if(!s.m.has(q)&&!o.has(q))o.set(q,[x+i,y+j])}}return[...o.values()]}
+const comps=(s,p,cells=near(s,1))=>cells.filter(([x,y])=>made(s,x,y,p).length);
+function put(s,x,y){const p=s.turn,t={x,y,p,l:made(s,x,y,p),check:s.check,win:s.win,why:s.why};s.m.set(K(x,y),p);s.n++;
+ for(const{c,i}of t.l){s.lines.push({c,p});c.forEach(q=>s.used.add(q+'|'+i))}
+ if(t.l.length){if(s.check)s.check=false;else{s.check=true;if(!comps(s,3-p).length){s.win=p;s.why='mate'}}}
+ else if(s.check){s.win=3-p;s.why='missed';s.check=false}
+ s.turn=3-p;return t}
+function undo(s,t){s.m.delete(K(t.x,t.y));s.n--;for(const{c,i}of t.l){s.lines.pop();c.forEach(q=>s.used.delete(q+'|'+i))}s.check=t.check;s.win=t.win;s.why=t.why;s.turn=t.p}
+const val=s=>{const p=s.turn,c=near(s,1),a=comps(s,p,c).length,b=comps(s,3-p,c).length;return a*4-b*4+(a?3:0)-(b?3:0)};
+let end=Infinity;const stop=()=>Date.now()>end;
+function cand(s,w){const c=near(s,2),p=s.turn;if(s.check)return comps(s,p,c);
+ const sc=c.map(([x,y])=>{let v=made(s,x,y,p).length*50+made(s,x,y,3-p).length*45;for(const[dx,dy]of D)for(let o=-2;o<=0;o++){let me=0,op=0;for(let i=0;i<3;i++){if(o+i===0)continue;const z=s.m.get(K(x+dx*(o+i),y+dy*(o+i)));if(z===p)me++;else if(z)op++}if(me&&!op)v+=4;if(op&&!me)v+=3}return[v,x,y]});sc.sort((a,b)=>b[0]-a[0]);return sc.slice(0,w).map(q=>[q[1],q[2]])}
+function search(s,d,al,be,w,ply){if(s.win)return s.win===s.turn?1000-ply:ply-1000;if(d<=0&&(!s.check||d<-6)||stop())return val(s);
+ let best=-2000;for(const[x,y]of cand(s,w)){const t=put(s,x,y),v=-search(s,d-1,-be,-al,w,ply+1);undo(s,t);if(v>best)best=v;if(v>al)al=v;if(al>=be)break}return best}
+/* 1 easy, 2 medium, 3 hard. Easy and medium sometimes miss a defense, as people do. */
+function pick(s,level,ms){if(!s.n)return[0,0];if(s.check&&Math.random()<[0,.2,.07,0][level]){const l=near(s,1).filter(([x,y])=>!made(s,x,y,s.turn).length);if(l.length)return l[Math.random()*l.length|0]}
+ const w=[0,10,14,18][level],top2=[0,1,2,4][level];end=Date.now()+(ms||[0,150,350,700][level]);let c=cand(s,w),out=[];
+ for(let d=level>2?2:top2;d<=top2;d++){const r=c.map(([x,y])=>{const t=put(s,x,y),v=-search(s,d-1,-2000,2000,w,1);undo(s,t);return[v,x,y]});r.sort((a,b)=>b[0]-a[0]);if(stop()&&out.length)break;out=r;c=r.map(q=>[q[1],q[2]]);if(r[0][0]>900)break}
+ if(level===1&&!s.check&&Math.random()<.3)out=out.slice(0,6).sort(()=>Math.random()-.5);const top=out[0][0],l=out.filter(q=>q[0]>=top-(top>900?0:[0,5,1.2,.25][level])),q=l[Math.random()*l.length|0];return[q[1],q[2]]}
+return{fresh,put,undo,comps,pick,spent,K}})();
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),cv=$('cv'),cx=cv.getContext('2d'),NM=['','X','O'],still=matchMedia('(prefers-reduced-motion:reduce)');
+/* mode: bot, same or net. score holds finished rounds; seat 0 is X (or the player who made the code) */
+let mode='bot',lv=2,s=Rules.fresh(),h=[],score=[0,0],round=0,B,sz=36,ox=0,oy=0,W=0,H=0,think=0,marks=[],cur=null,hintT=0,born=0,C={},net=null;
+const me=()=>mode==='bot'?1:mode==='net'?((net.host?0:1)+round)%2+1:0,seat=p=>mode==='net'?(p-1+round)%2:p-1;
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},save=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const moves=()=>h.map(t=>[t.x,t.y]);
+function keep(){save('ctt-game',{mode,lv,strict:s.strict,score,round,moves:moves(),net:net&&{host:net.host,code:net.code,id:net.id,guest:net.guest}})}
+const show=v=>{for(const i of['home','online','lobby'])$(i).hidden=i!==v;$('menu').hidden=v==='game';$('game').hidden=v!=='game';if(v==='home'){const g=load('ctt-game');$('cont').hidden=!g||!g.moves.length&&g.mode!=='net';$('cont').textContent=g&&g.mode==='net'?'Back to my friend’s game':'Continue my game'}if(v==='game')size()};
+/* ---- board ---- */
+const colors=()=>{const e=$('sc'),g=v=>{e.style.color=`var(--${v})`;const c=getComputedStyle(e).color;e.style.color='';return c};C={grid:g('grid'),edge:g('edge'),x:g('x'),o:g('o'),sun:g('sun')}};
+function grow(x,y){if(x-B.x0<3)B.x0-=5;if(B.x1-1-x<3)B.x1+=5;if(y-B.y0<3)B.y0-=5;if(B.y1-1-y<3)B.y1+=5}
+const X=x=>W/2+(x-ox)*sz,Y=y=>H/2+(y-oy)*sz,xy=k=>k.split(',').map(Number),jit=(x,y,i)=>{const v=Math.sin(x*127.1+y*311.7+i*74.7)*43758.5;return(v-Math.floor(v)-.5)*.13};
+function glyph(x,y,p,t){const a=X(x)+sz/2,b=Y(y)+sz/2,q=sz*.28,j=i=>jit(x,y,i)*sz,line=(x0,y0,x1,y1,n,f)=>{if(f<=0)return;cx.beginPath();cx.moveTo(x0,y0);const mx=(x0+x1)/2+j(n),my=(y0+y1)/2+j(n+1);cx.quadraticCurveTo(x0+(mx-x0)*f,y0+(my-y0)*f,(1-f)**2*x0+2*(1-f)*f*mx+f*f*x1,(1-f)**2*y0+2*(1-f)*f*my+f*f*y1);cx.stroke()};
+ cx.strokeStyle=p===1?C.x:C.o;cx.lineWidth=Math.max(2,sz*.12);if(p===1){line(a-q+j(1),b-q+j(2),a+q+j(3),b+q+j(4),5,Math.min(1,t*2));line(a+q+j(6),b-q+j(7),a-q+j(8),b+q+j(9),10,Math.min(1,t*2-1))}
+ else{const r=jit(x,y,1)*9;cx.beginPath();cx.ellipse(a+j(2)/2,b+j(3)/2,q*(1+jit(x,y,4)),q*(1+jit(x,y,5)),r,-1.7,-1.7+6.5*t);cx.stroke()}}
+let raf=0;function draw(){if(!raf)raf=requestAnimationFrame(paint)}
+function paint(){raf=0;if($('game').hidden)return;ox=Math.max(B.x0,Math.min(B.x1,ox));oy=Math.max(B.y0,Math.min(B.y1,oy));const r=devicePixelRatio||1;cx.setTransform(r,0,0,r,0,0);cx.clearRect(0,0,W,H);cx.lineCap='round';
+ cx.strokeStyle=C.grid;cx.lineWidth=1.5;cx.beginPath();for(let x=B.x0;x<=B.x1;x++){cx.moveTo(X(x),Y(B.y0));cx.lineTo(X(x),Y(B.y1))}for(let y=B.y0;y<=B.y1;y++){cx.moveTo(X(B.x0),Y(y));cx.lineTo(X(B.x1),Y(y))}cx.stroke();
+ cx.strokeStyle=C.edge;cx.lineWidth=3;cx.strokeRect(X(B.x0),Y(B.y0),(B.x1-B.x0)*sz,(B.y1-B.y0)*sz);
+ const cell=(x,y,c,a)=>{cx.globalAlpha=a;cx.fillStyle=c;cx.fillRect(X(x)+1.5,Y(y)+1.5,sz-3,sz-3);cx.globalAlpha=1},last=h[h.length-1];
+ for(const[x,y]of marks)cell(x,y,C.sun,.75);if(last)cell(last.x,last.y,last.p===1?C.x:C.o,.16);
+ for(const l of s.lines){const a=xy(l.c[0]),b=xy(l.c[2]);cx.strokeStyle=l.p===1?C.x:C.o;cx.globalAlpha=.3;cx.lineWidth=sz*.26;cx.beginPath();cx.moveTo(X(a[0])+sz/2,Y(a[1])+sz/2);cx.lineTo(X(b[0])+sz/2,Y(b[1])+sz/2);cx.stroke()}cx.globalAlpha=1;
+ const t=still.matches?1:Math.min(1,(performance.now()-born)/220);for(const[k,p]of s.m){const[x,y]=xy(k);if(X(x)<-sz||Y(y)<-sz||X(x)>W||Y(y)>H)continue;glyph(x,y,p,last&&last.x===x&&last.y===y?t:1)}
+ if(cur){cx.strokeStyle=C.edge;cx.lineWidth=3;cx.strokeRect(X(cur[0])+3,Y(cur[1])+3,sz-6,sz-6)}if(t<1)draw()}
+/* ---- words ---- */
+function status(tip){const e=$('st'),p=s.turn,last=h[h.length-1],def=last&&last.l.length&&last.check,my=me(),mine=p===my,op=mode==='bot'?'The computer':'Your friend';let m,c='';
+ const sp=last&&!last.l.length?Rules.spent(s,last.x,last.y,last.p):0,why=sp?(s.strict?' A line that has scored doesn’t count again.':` That line already scored, so it needs ${sp} more new mark${sp===1?'':'s'} for another three.`):'';
+ if(s.win){c='win';const w=my?(s.win===my?'You win!':op+' wins!'):NM[s.win]+' wins!',l=my?(s.win===my?op:'You'):NM[3-s.win];m=s.why==='mate'?'Checkmate. '+w:`${w} ${l} didn’t defend the check.${why||(marks.length?' The defense is in yellow.':'')}`;if(mode==='net'&&net.want)m='Waiting for your friend to tap Play again.';else if(mode==='net'&&net.asked)m+=' Your friend wants to play again.'}
+ else if(mode==='net'&&!net.up)m='Connection lost. Trying to reach your friend…';
+ else if(my&&!mine)m=s.check?`Check! ${op} has to defend.`:def?`You defended the check. ${op} is up.`:why?why.trim()+` ${op} is up.`:mode==='bot'?'The computer is thinking…':'Your friend’s turn.';
+ else if(s.check){c='warn';m=my?'Check! Make your own three in a row now, or you lose.':`Check! ${NM[p]} must make three in a row now, or lose.`}
+ else if(def)m=my?op+' defended the check. Your turn.':`${NM[last.p]} defended the check. ${NM[p]}’s turn.`;
+ else m=(my?'':why.trim()+' ')+(my?`Your turn. You are ${NM[my]}.`:NM[p]+'’s turn.');
+ e.className=c;e.textContent=tip||m.trim();const f=score.slice();if(s.win)f[seat(s.win)]++;
+ $('sc').textContent=mode==='same'?`X ${f[0]}, O ${f[1]}`:mode==='bot'?`You ${f[0]}, computer ${f[1]}`:`You ${f[net.host?0:1]}, friend ${f[net.host?1:0]}`;
+ $('again').hidden=!s.win;$('again').disabled=!!(net&&net.want);for(const i of['un','hi'])$(i).hidden=!!s.win||i==='un'&&mode==='net';$('nw').hidden=mode==='net'}
+/* ---- play ---- */
+function setBoard(list,strict){clearTimeout(think);clearTimeout(hintT);think=0;s=Rules.fresh(strict);h=[];marks=[];cur=null;born=0;B={x0:-10,x1:10,y0:-10,y1:10};for(const[x,y]of list){if(s.win||s.m.has(Rules.K(x,y)))break;if(s.check)marks=Rules.comps(s,s.turn);h.push(Rules.put(s,x,y));grow(x,y)}if(s.why!=='missed')marks=[]}
+function look(){const l=h[h.length-1];if(!l)return;const a=X(l.x),b=Y(l.y);if(a<sz/2||b<sz/2||a>W-1.5*sz||b>H-1.5*sz){ox=l.x+.5;oy=l.y+.5}}
+function play(x,y,far){if(s.win||s.m.has(Rules.K(x,y)))return;const ans=s.check?Rules.comps(s,s.turn):[];h.push(Rules.put(s,x,y));born=performance.now();clearTimeout(hintT);marks=s.why==='missed'?ans:[];grow(x,y);if(far)look();
+ if(mode==='net'&&!far)send({t:'move',r:round,n:s.n-1,x,y});botTurn();keep();status();draw()}
+function botTurn(){if(mode==='bot'&&!s.win&&s.turn===2&&!think)think=setTimeout(()=>{const m=Rules.pick(s,lv);think=0;play(m[0],m[1],true)},480)}
+function begin(m,l){leave();mode=m;if(l)lv=l;score=[0,0];round=0;setBoard([],$('strict').value==='1');ox=oy=0;sz=36;keep();show('game');status()}
+function next(){if(s.win)score[seat(s.win)]++;round++;setBoard([],s.strict);ox=oy=0;sz=36;keep();status();draw()}
+document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>begin('bot',+b.dataset.lv));$('same').onclick=()=>begin('same');
+$('nw').onclick=next;$('mn').onclick=()=>{clearTimeout(think);think=0;keep();show('home')};
+$('again').onclick=()=>{if(mode!=='net')return next();net.want=true;if(net.host&&net.asked)newRound();else send({t:'again',r:round});status()};
+$('cont').onclick=()=>{const g=load('ctt-game');if(!g)return;if(g.mode==='net'){if(net&&net.code===g.net.code){show('game');status();draw();return}restore(g);connect(g.net);show('game');status();return}leave();restore(g);show('game');botTurn();status()};
+function restore(g){mode=g.mode;lv=g.lv||2;score=g.score;round=g.round;ox=oy=0;sz=36;setBoard(g.moves,g.strict);const l=h[h.length-1];if(l){ox=l.x+.5;oy=l.y+.5}}
+$('un').onclick=()=>{if(!h.length||mode==='net')return;clearTimeout(think);clearTimeout(hintT);think=0;const back=()=>Rules.undo(s,h.pop());back();if(mode==='bot')while(h.length&&s.turn!==1)back();marks=[];born=0;keep();status();draw()};
+$('hi').onclick=()=>{if(s.win||think||me()&&s.turn!==me())return;const a=Rules.comps(s,s.turn),d=s.check?[]:Rules.comps(s,3-s.turn);marks=a.length?a:d;status(a.length?(s.check?'Any yellow square defends the check.':'A yellow square makes three in a row.'):d.length?'Your opponent can make three in a row on yellow.':'No threes are possible yet. Build a pair.');draw();clearTimeout(hintT);hintT=setTimeout(()=>{marks=[];status();draw()},3500)};
+/* ---- touch, mouse, keys ---- */
+function zoom(f,a=W/2,b=H/2){const n=Math.max(9,Math.min(80,sz*f)),gx=ox+(a-W/2)/sz,gy=oy+(b-H/2)/sz;sz=n;ox=gx-(a-W/2)/sz;oy=gy-(b-H/2)/sz;draw()}
+$('zi').onclick=()=>zoom(1.35);$('zo').onclick=()=>zoom(1/1.35);$('fit').onclick=()=>{sz=Math.max(9,Math.min(80,(W-12)/(B.x1-B.x0),(H-12)/(B.y1-B.y0)));ox=(B.x0+B.x1)/2;oy=(B.y0+B.y1)/2;draw()};
+const P=new Map();let moved=false,start=null;const loc=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+const can=()=>!think&&(!me()||s.turn===me())&&(mode!=='net'||net.up);
+function tap(a,b){const x=Math.floor(ox+(a-W/2)/sz),y=Math.floor(oy+(b-H/2)/sz);if(x<B.x0||y<B.y0||x>=B.x1||y>=B.y1)return;if(sz<20){zoom(36/sz,a,b);return}cur=null;if(can())play(x,y)}
+cv.addEventListener('pointerdown',e=>{if(e.button)return;try{cv.setPointerCapture(e.pointerId)}catch{}if(!P.size){moved=false;start=loc(e)}P.set(e.pointerId,loc(e));if(P.size>1)moved=true});
+cv.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const old=P.get(e.pointerId),n=loc(e);if(P.size===1){if(!moved&&Math.hypot(n[0]-start[0],n[1]-start[1])<9)return;const f=moved?old:start;moved=true;ox-=(n[0]-f[0])/sz;oy-=(n[1]-f[1])/sz;P.set(e.pointerId,n);draw()}
+ else if(P.size===2){const o=[...P.entries()].find(q=>q[0]!==e.pointerId)[1],d0=Math.hypot(old[0]-o[0],old[1]-o[1])||1,d1=Math.hypot(n[0]-o[0],n[1]-o[1])||1;ox-=(n[0]-old[0])/2/sz;oy-=(n[1]-old[1])/2/sz;P.set(e.pointerId,n);zoom(d1/d0,(n[0]+o[0])/2,(n[1]+o[1])/2)}});
+cv.addEventListener('pointerup',e=>{if(P.delete(e.pointerId)&&!P.size&&!moved)tap(...start)});cv.addEventListener('pointercancel',e=>{P.delete(e.pointerId);moved=true});
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*(e.deltaMode?.05:.0015)),...loc(e))},{passive:false});
+cv.addEventListener('keydown',e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(d){e.preventDefault();cur=cur?[Math.max(B.x0,Math.min(B.x1-1,cur[0]+d[0])),Math.max(B.y0,Math.min(B.y1-1,cur[1]+d[1]))]:[0,0];const a=X(cur[0]),b=Y(cur[1]);if(a<0||b<0||a>W-sz||b>H-sz){ox=cur[0]+.5;oy=cur[1]+.5}draw()}else if((e.key==='Enter'||e.key===' ')&&cur){e.preventDefault();if(can())play(...cur)}});
+function size(){W=cv.clientWidth;H=cv.clientHeight;const r=devicePixelRatio||1;cv.width=W*r;cv.height=H*r;colors();draw()}
+const ro=new ResizeObserver(()=>{if(cv.clientWidth)size()});ro.observe(cv);const re=()=>{colors();draw()};matchMedia('(prefers-color-scheme:dark)').addEventListener('change',re);const mo=new MutationObserver(re);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+/* ---- two phones: the player with the code hosts, the other connects straight to them ---- */
+const AB='ABCDEFGHJKLMNPQRSTUVWXYZ',CODE=/^[A-HJ-NP-Z]{5}$/,PRE='check-tac-toe-v1-',rnd=(n,a)=>[...crypto.getRandomValues(new Uint32Array(n))].map(v=>a[v%a.length]).join('');
+let lib;const getPeer=()=>lib=lib||new Promise((ok,no)=>{if(window.Peer)return ok();const e=document.createElement('script');e.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';e.integrity='sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR';e.crossOrigin='anonymous';e.onload=ok;e.onerror=()=>{lib=null;e.remove();no()};document.head.append(e)});
+const send=m=>{if(net&&net.conn&&net.conn.open)try{net.conn.send(m)}catch{}};
+function leave(){if(!net)return;const n=net;net=null;clearInterval(n.beat);clearTimeout(n.retry);try{n.conn&&n.conn.send({t:'bye'})}catch{}setTimeout(()=>{try{n.peer&&n.peer.destroy()}catch{}},200)}
+const say=t=>{$('lm').textContent=t;$('jm').textContent=t};
+async function connect(o){leave();const n=net={host:o.host,code:o.code,id:o.id||rnd(12,AB),guest:o.guest||null,up:false,want:false,asked:false,seen:0,met:!!o.id};
+ n.beat=setInterval(()=>{if(n.up){send({t:'ping'});if(Date.now()-n.seen>13000)drop(n)}},4000);
+ try{await getPeer()}catch{if(net===n){say('Could not connect. Check your internet and try again.');again(n)}return}if(net===n)open(n)}
+function again(n){clearTimeout(n.retry);n.retry=setTimeout(()=>{if(net===n&&!n.up)window.Peer?open(n):connect(n)},n.host?4000:3000)}
+function open(n){if(net!==n)return;const old=n.peer;if(old&&!old.destroyed){if(old.disconnected)try{old.reconnect()}catch{}if(!n.host&&old.open)dial(n);again(n);return}
+ const p=n.peer=new Peer(...(n.host?[PRE+n.code]:[]),window.PEER_OPTS||{});
+ p.on('open',()=>{if(net!==n)return;if(n.host)say('Waiting for your friend to join…');else dial(n)});
+ p.on('connection',c=>{if(!n.host)return c.close();wire(n,c)});
+ p.on('disconnected',()=>{if(net===n)setTimeout(()=>{if(net===n&&!p.destroyed&&p.disconnected)try{p.reconnect()}catch{}},1500)});
+ p.on('error',e=>{if(net!==n)return;if(e.type==='unavailable-id'){if(!n.met){p.destroy();n.code=rnd(5,AB);$('code').textContent=n.code;open(n);return}p.destroy()}
+  else if(e.type==='peer-unavailable'){if(!n.met){say('No game with that code. Check it and make sure your friend’s page is open.');leave();return}}
+  else if(e.type==='browser-incompatible'){say('This browser can’t connect to another phone.');leave();return}
+  else if(!n.up)say('Having trouble connecting. Still trying…');again(n)});}
+function dial(n){if(n.conn&&n.conn.open&&n.up)return;try{n.conn&&n.conn.close()}catch{}const c=n.peer.connect(PRE+n.code,{reliable:true});if(c)wire(n,c);again(n)}
+function wire(n,c){c.on('open',()=>{if(!n.host){n.conn=c;c.send({t:'hello',id:n.id,r:round,moves:n.met?moves():[]})}});c.on('data',m=>{if(net===n&&m&&typeof m==='object')got(n,c,m)});c.on('close',()=>{if(net===n&&n.conn===c)drop(n)});c.on('error',()=>{if(net===n&&n.conn===c)drop(n)});if(!n.host)n.conn=c}
+function drop(n){if(net!==n)return;n.up=false;try{n.conn&&n.conn.close()}catch{}if(!$('game').hidden)status();again(n)}
+/* only accept real squares, in turn */
+const legal=l=>Array.isArray(l)&&l.length<4000&&l.every(q=>Array.isArray(q)&&q.length===2&&q.every(v=>Number.isInteger(v)&&Math.abs(v)<1e4));
+const state=()=>({t:'state',r:round,score,strict:s.strict,moves:moves(),want:net.want});
+function got(n,c,m){if(n.host&&m.t==='hello'){const id=String(m.id||'').slice(0,20);if(n.guest&&n.guest!==id){c.send({t:'full'});return}
+  n.guest=id;if(n.conn&&n.conn!==c)try{const o=n.conn;n.conn=null;o.close()}catch{}n.conn=c;n.up=true;n.met=true;n.seen=Date.now();clearTimeout(n.retry);
+  /* a move the friend made just as the connection dropped */
+  if(m.r===round&&legal(m.moves)&&m.moves.length===h.length+1&&moves().every((q,i)=>q[0]===m.moves[i][0]&&q[1]===m.moves[i][1])&&s.turn!==me()){const q=m.moves[h.length];remote(q[0],q[1])}
+  send(state());keep();show('game');status();draw();return}
+ if(c!==n.conn)return;n.seen=Date.now();
+ if(m.t==='full'){say('That game already has two players.');leave();show('online');return}
+ if(m.t==='bye'){n.up=false;try{c.close()}catch{}status('Your friend left the game.');again(n);return}
+ if(m.t==='state'&&!n.host){if(!legal(m.moves)||!Number.isInteger(m.r)||!Array.isArray(m.score)||!m.score.every(Number.isInteger))return;n.up=true;n.met=true;clearTimeout(n.retry);n.want=m.r===round&&n.want;n.asked=!!m.want;mode='net';const first=$('game').hidden;round=m.r;score=m.score.slice(0,2);setBoard(m.moves,m.strict);if(first||!h.length){ox=oy=0;sz=36}keep();show('game');look();if(n.want)send({t:'again',r:round});status();draw();return}
+ if(!n.up)return;
+ if(m.t==='move'&&m.r===round){if(m.n===s.n)remote(m.x,m.y);else if(m.n>s.n&&!n.host)send({t:'sync'})}
+ else if(m.t==='sync'&&n.host)send(state());
+ else if(m.t==='again'&&m.r===round&&s.win){n.asked=true;if(n.host&&n.want)newRound();else status()}}
+function remote(x,y){if(!Number.isInteger(x)||!Number.isInteger(y)||x<B.x0||y<B.y0||x>=B.x1||y>=B.y1||s.win||s.turn===me())return;play(x,y,true)}
+function newRound(){net.want=net.asked=false;next();send(state())}
+const link=()=>location.href.split('#')[0]+'#'+net.code;
+$('onl').onclick=()=>{say('');show('online')};$('b1').onclick=()=>show('home');$('b2').onclick=()=>{leave();show('home')};
+$('host').onclick=()=>{leave();mode='net';round=0;score=[0,0];setBoard([],$('strict').value==='1');const c=rnd(5,AB);connect({host:true,code:c});$('code').textContent=c;show('lobby');say('Getting your code ready…')};
+function join(){const c=$('jc').value.toUpperCase().replace(/[^A-Z]/g,'');if(!CODE.test(c)){$('jm').textContent='A code is 5 letters.';$('jc').focus();return}round=0;score=[0,0];setBoard([],false);mode='net';connect({host:false,code:c});say('Looking for your friend’s game…')}
+$('join').onclick=join;$('jc').onkeydown=e=>{if(e.key==='Enter')join()};$('jc').oninput=()=>{$('jm').textContent=''};
+const copy=async()=>{try{await navigator.clipboard.writeText(link());$('lm').textContent='Link copied. Paste it in a message.'}catch{$('lm').textContent='Copying was blocked. Read them the code instead.'}};$('copy').onclick=copy;
+$('share').onclick=async()=>{if(!navigator.share)return copy();try{await navigator.share({title:'Check tac toe',text:`Play me at check tac toe. The code is ${net.code}.`,url:link()})}catch(e){if(e.name!=='AbortError')copy()}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&net){if(net.up)send({t:'ping'});else open(net)}});addEventListener('online',()=>{if(net&&!net.up)open(net)});
+if(window.claude){$('onl').hidden=true;$('nonet').hidden=false}
+B={x0:-10,x1:10,y0:-10,y1:10};show('home');
+function invited(){const c=location.hash.slice(1).toUpperCase(),g=load('ctt-game');if(!CODE.test(c)||window.claude)return;if(g&&g.net&&g.net.code===c)return;$('jc').value=c;show('online');say('You’re invited! Tap Join to play.')}
+invited();addEventListener('hashchange',invited);
+}
+</script></body></html>
